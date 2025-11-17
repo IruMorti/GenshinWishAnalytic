@@ -1,0 +1,30 @@
+﻿@using GenshinWishAnalytic.Components.Services
+@inherits LayoutComponentBase
+
+<MudThemeProvider />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+    <MudAppBar Elevation="1">
+        <MudText Typo="Typo.h5" Class="ml-3">Wish Dashboard</MudText>
+        <MudSpacer />
+        <MudSelect Style="width: 1rem;" Value="@_selectedBanner" ReadOnly="_readOnly" T="GatchaType" ValueChanged="ValueChanged">
+            <MudSelectItem Value="GatchaType.CharacterBanner">Character Banner</MudSelectItem>
+            <MudSelectItem Value="GatchaType.WeaponBanner">Weapon Banner</MudSelectItem>
+            <MudSelectItem Value="GatchaType.PermanentBanner">Standard Banner</MudSelectItem>
+            <MudSelectItem Value="GatchaType.ChronicledBanner">Chronicled Banner</MudSelectItem>
+        </MudSelect>
+        <MudThemeProvider @bind-IsDarkMode="@_isDarkMode" Theme="_theme" />
+        <MudIconButton @onclick="ToggleDark" Icon="@modeIcon" />
+    </MudAppBar>
+
+    <MudMainContent>
+        @if (_readOnly is true)
+        {
+            <MudProgressLinear Style="position: fixed;" Color="Color.Primary" Indeterminate="true" />
+        }
+        @Body
+    </MudMainContent>
+</MudLayout>

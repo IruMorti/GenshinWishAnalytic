@@ -1,0 +1,10 @@
+﻿@using GenshinWishAnalytic.Components.Models
+@inherits ApiComponentBase
+
+<MudText Typo="Typo.h6">Pull Overview</MudText>
+<MudChart ChartType="ChartType.Bar" 
+    ChartSeries="@GetChartSeries()" 
+    XAxisLabels="@_xAxisLabels" 
+    Width="100%" Height="10rem" 
+    AxisChartOptions="new() { MatchBoundsToSize = true }" 
+    ChartOptions="@_options" />

@@ -1,0 +1,15 @@
+﻿@using GenshinWishAnalytic.Components.Models
+@inherits ApiComponentBase
+
+<MudText Typo="Typo.h6">Last Pitys</MudText>
+<MudItem xs="12">
+    <MudTable Elevation="0" Dense="true" Items="@GetPity()">
+        <RowTemplate>
+            <MudTd>@context.Name</MudTd>
+            <MudTd>@context.Pity</MudTd>
+            <MudTd>
+                <StarsDisplay Count="@context.Rank" />
+            </MudTd>
+        </RowTemplate>
+    </MudTable>
+</MudItem>
