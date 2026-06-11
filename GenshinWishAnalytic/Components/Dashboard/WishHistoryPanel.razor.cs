@@ -16,15 +16,15 @@ namespace GenshinWishAnalytic.Components.Dashboard
                
             return item.Rank_Type switch
             {
-                "4" => "row-epic",
-                "5" => "row-legendary",
+                4 => "row-epic",
+                5 => "row-legendary",
                 _ => ""
             };
         }
 
         private bool FilterFunc(GachaItem item)
             => string.IsNullOrWhiteSpace(_searchString)
-            || item.Rank_Type == _searchString
+            || item.Rank_Type.ToString().Equals(_searchString)
             || item.Name.Contains(_searchString, StringComparison.InvariantCultureIgnoreCase);
     }
 }

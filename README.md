@@ -33,4 +33,4 @@ This tool is provided "as is". The author assumes no responsibility for any dama
 
 ## UI Preview
 
-![UI](./GenshinWishAnalytic/Resources/Images/Dashboard.png)
+![UI](./GenshinWishAnalytic/Resources/Images/dashboard.png)

@@ -1,8 +1,6 @@
 ﻿using GenshinWishAnalytic.Components.Models;
-using Microsoft.AspNetCore.Components;
-using System;
-using System.Collections.Generic;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace GenshinWishAnalytic.Components.Services
 {
@@ -17,11 +15,13 @@ namespace GenshinWishAnalytic.Components.Services
             _urlBuilder = urlBuilder;
         }
 
-        public async Task CallAPI(GatchaType gatchaType)
+        public async Task<WishHistory> CallAPI(GatchaType gatchaType)
         {
-            string endId = "0";
-            string url = _urlBuilder.GetGenshinWishUrl() ?? string.Empty;
-            _context.Data.Clear();
+            ulong endId = 0;
+            string url = await FetchValidAuthKey();
+            WishHistory wishHistory = new();
+
+            _context.Wishes.Clear();
 
             while (true)
             {
@@ -31,20 +31,36 @@ namespace GenshinWishAnalytic.Components.Services
                 var response = await client.GetAsync(apiUrl);
                 Console.WriteLine($"Status: {response.StatusCode} Url: {url}");
                 if (response.IsSuccessStatusCode is false) break;
-
+                
                 string content = await response.Content.ReadAsStringAsync();
                 var options = new JsonSerializerOptions
                 {
                     PropertyNameCaseInsensitive = true,
+                    NumberHandling = JsonNumberHandling.AllowReadingFromString
                 };
 
-                WishHistory data = JsonSerializer.Deserialize<RootResponse>(content, options)?.Data ?? new();
+                RootResponse? res = JsonSerializer.Deserialize<RootResponse>(content, options);
+                WishHistory data = res?.Data ?? new();
+                
                 if (data.List.Count == 0) break;
 
-                _context.Data.AddRange(data.List);
-                _context.UpadateContext();
+                wishHistory.List.AddRange(data.List);  
+                wishHistory.GatchaType = gatchaType;
                 endId = data.List[^1].Id;              
-            }                    
+            } 
+            return wishHistory;
+        }
+
+        private async Task<string> FetchValidAuthKey()
+        {
+            var tiemr = new PeriodicTimer(TimeSpan.FromSeconds(5));
+            do 
+            {
+                if (_urlBuilder.GetGenshinWishUrl(out string url))
+                    return url;
+            } while (await tiemr.WaitForNextTickAsync());
+
+            return string.Empty;
         }
     }
 

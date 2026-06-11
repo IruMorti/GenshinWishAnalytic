@@ -45,21 +45,25 @@ namespace GenshinWishAnalytic.Components.Layout
 
         private GatchaType _selectedBanner = GatchaType.CharacterBanner;
         private bool _readOnly = false;
-        [Inject] public WishAPIConnector? WishAPI { get; set; }
+        
+        [Inject] public WishHistoryManager? WishHistoryManager { get; set; }
 
         private async Task ValueChanged(GatchaType type)
         {
             _selectedBanner = type;
             _readOnly = true;
-            if (WishAPI is not null)
-            {
-                await WishAPI.CallAPI(type);
+            if (WishHistoryManager is not null)
+            {                
+                await WishHistoryManager.LoadAsync(type);
             }
             _readOnly = false;
             StateHasChanged();
         }
 
         protected override async void OnInitialized()
-            => await ValueChanged(_selectedBanner);
+        {
+            WishHistoryManager?.Initialize();
+            await ValueChanged(_selectedBanner);
+        }
     }
 }

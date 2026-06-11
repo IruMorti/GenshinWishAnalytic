@@ -7,8 +7,8 @@
             List<PityData> data = [];
             foreach (int rank in new int[] { 5, 4 })
             {
-                int pity = ApiDataContext.Data.FindIndex(i => i.Rank_Type == rank.ToString());                
-                string name = ApiDataContext.Data.FirstOrDefault(i => i.Rank_Type == rank.ToString())?.Name ?? "-";
+                int pity = ApiDataContext.Wishes.FindIndex(i => i.Rank_Type == rank);                
+                string name = ApiDataContext.Wishes.FirstOrDefault(i => i.Rank_Type == rank)?.Name ?? "-";
 
                 data.Add(new PityData
                 {

@@ -3,11 +3,11 @@
 
 <MudItem xs="12">
     <MudTable Virtualize="true" Dense="true"
-              Height="22rem" FixedHeader="true"
+              Height="22rem" FixedHeader="true"              
               Elevation="2"
               RowClassFunc="@GetRowClass"
               Filter="FilterFunc" @ref="@_table"
-              Items="@ApiDataContext.Data">
+              Items="@ApiDataContext.Wishes">
         <ToolBarContent>
             <MudStack Row AlignItems="AlignItems.Center" Style="width: 100%;">
                 <MudStack Row AlignItems="AlignItems.Center">
@@ -36,10 +36,11 @@
             <MudTh>Date</MudTh>
             <MudTh>Rank</MudTh>
         </HeaderContent>
+
         <RowTemplate>
             <MudTd>@context.Name</MudTd>
             <MudTd>@context.Item_Type</MudTd>
-            <MudTd>@context.Time</MudTd>
+            <MudTd>@context.DateTime</MudTd>
             <MudTd>
                 <StarsDisplay Count="@Convert.ToInt32(context.Rank_Type)" />
             </MudTd>

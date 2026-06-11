@@ -1,6 +1,5 @@
 ﻿using GenshinWishAnalytic.Components.Models;
 using MudBlazor;
-using System.Globalization;
 
 namespace GenshinWishAnalytic.Components.Dashboard
 {
@@ -17,9 +16,9 @@ namespace GenshinWishAnalytic.Components.Dashboard
 
         private List<ChartSeries> GetChartSeries()
         {
-            var items = ApiDataContext.Data
+            var items = ApiDataContext.Wishes
                 .GroupBy(i => {
-                    var date = DateTime.Parse(i.Time);
+                    var date = i.DateTime;
                     return new { Year = date.Year, Month = date.Month };
                 })
                 .OrderByDescending(g => g.Key.Year)
