@@ -8,7 +8,7 @@ namespace GenshinWishAnalytic.Components.Models
 
         private List<GachaItem> _wishes = [];
         private List<BannerInfo> _banner = [];
-        private Dictionary<BannerHistory, List<GachaItem>> _wishesByBanner = [];
+        private Dictionary<BannerInfo, List<GachaItem>> _wishesByBanner = [];
 
         public List<GachaItem> Wishes
         {
@@ -30,7 +30,7 @@ namespace GenshinWishAnalytic.Components.Models
             }
         }
 
-        public Dictionary<BannerHistory, List<GachaItem>> WishesByBanner
+        public Dictionary<BannerInfo, List<GachaItem>> WishesByBanner
         {
             get => _wishesByBanner;
             set

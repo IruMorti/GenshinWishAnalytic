@@ -1,4 +1,5 @@
 ﻿using GenshinWishAnalytic.Components.Models;
+using Microsoft.UI.Xaml.Controls;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -15,13 +16,14 @@ namespace GenshinWishAnalytic.Components.Services
             _urlBuilder = urlBuilder;
         }
 
-        public async Task<WishHistory> CallAPI(GatchaType gatchaType)
+        public Task<WishHistory> CallAPI(GatchaType gatchaType)
+            => CallAPI(gatchaType, 0);
+
+        public async Task<WishHistory> CallAPI(GatchaType gatchaType, ulong stopAtId)
         {
             ulong endId = 0;
             string url = await FetchValidAuthKey();
-            WishHistory wishHistory = new();
-
-            _context.Wishes.Clear();
+            WishHistory wishHistory = new() { GatchaType = gatchaType };
 
             while (true)
             {
@@ -39,14 +41,16 @@ namespace GenshinWishAnalytic.Components.Services
                     NumberHandling = JsonNumberHandling.AllowReadingFromString
                 };
 
-                RootResponse? res = JsonSerializer.Deserialize<RootResponse>(content, options);
-                WishHistory data = res?.Data ?? new();
+                RootResponse? root = JsonSerializer.Deserialize<RootResponse>(content, options);
+                WishHistory data = root?.Data ?? new();
                 
                 if (data.List.Count == 0) break;
 
                 wishHistory.List.AddRange(data.List);  
                 wishHistory.GatchaType = gatchaType;
-                endId = data.List[^1].Id;              
+
+                if (data.List.FirstOrDefault()?.Id == stopAtId) break;
+                endId = data.List[^1].Id;
             } 
             return wishHistory;
         }

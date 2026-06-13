@@ -1,23 +1,32 @@
 ﻿using GenshinWishAnalytic.Components.Models;
 using MudBlazor;
 
+
 namespace GenshinWishAnalytic.Components.Dashboard
-{
+{   
     public partial class PullOverviewPanel
     {
         private ChartOptions _options = new()
         {
             ShowLegend = false,
             MaxNumYAxisTicks = 6,
-            YAxisTicks = 2,           
+            YAxisTicks = 2,            
         };
 
         private string[] _xAxisLabels = [];
 
         private List<ChartSeries> GetChartSeries()
         {
+            return ApiDataContext.Banner.Count > 0
+                ? ChartSeriesWishesByBanner()
+                : ChartSeriesWishesByDate();
+        }
+
+        private List<ChartSeries> ChartSeriesWishesByDate()
+        {
             var items = ApiDataContext.Wishes
-                .GroupBy(i => {
+                .GroupBy(i =>
+                {
                     var date = i.DateTime;
                     return new { Year = date.Year, Month = date.Month };
                 })
@@ -30,6 +39,28 @@ namespace GenshinWishAnalytic.Components.Dashboard
             return new List<ChartSeries>() {new()
             {
                 Data = items.Select(i => (double)i.Count()).ToArray(),
+            }};
+        }
+
+        private List<ChartSeries> ChartSeriesWishesByBanner()
+        {
+            var wishesByBanners = ApiDataContext.WishesByBanner;
+            List<string> labels = [];
+            List<double> wishes = [];
+
+            foreach (var wb in wishesByBanners)
+            {
+                if (wb.Value.Count is 0)
+                    continue;
+
+                labels.Add(string.Join("\r", wb.Key.FiveStars));
+                wishes.Add(wb.Value.Count);
+            }
+
+            _xAxisLabels = labels.ToArray();
+            return new List<ChartSeries>() {new()
+            {
+                Data = wishes.ToArray(),
             }};
         }
     }

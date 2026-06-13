@@ -24,6 +24,7 @@ namespace GenshinWishAnalytic
 
             builder.Services.AddSingleton<WishHistoryManager>();
             builder.Services.AddSingleton<BannerHistoryScraper>();
+            builder.Services.AddSingleton<WishHistoryStorage>();
             builder.Services.AddSingleton<UrlBuilder>();
             builder.Services.AddSingleton<WishAPIConnector>();
             builder.Services.AddSingleton<ApiDataContext>();
