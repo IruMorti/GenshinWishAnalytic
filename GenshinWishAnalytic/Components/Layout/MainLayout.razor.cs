@@ -39,24 +39,35 @@ namespace GenshinWishAnalytic.Components.Layout
                 AppbarText = "#000000",
             }
         };
+
         private bool _isDarkMode = true;
         private string modeIcon => _isDarkMode ? Icons.Material.Outlined.DarkMode : Icons.Material.Outlined.LightMode;
         private void ToggleDark() => _isDarkMode = !_isDarkMode;
-
-        private GatchaType _selectedBanner = GatchaType.CharacterBanner;
-        private bool _readOnly = false;
+        private GachaType _selectedBanner = GachaType.CharacterBanner;
+        private bool _isLoading = false;
         
         [Inject] public WishHistoryManager? WishHistoryManager { get; set; }
 
-        private async Task ValueChanged(GatchaType type)
+        private async Task ValueChanged(GachaType type)
         {
             _selectedBanner = type;
-            _readOnly = true;
+            _isLoading = true;
+            if (WishHistoryManager is not null)                           
+                await WishHistoryManager.UpdateUiStateAsync(type);
+            
+            _isLoading = false;
+            StateHasChanged();
+        }
+
+        private async void Reload()
+        {
+            _isLoading = true;
             if (WishHistoryManager is not null)
-            {                
-                await WishHistoryManager.LoadAsync(type);
-            }
-            _readOnly = false;
+            {
+                await WishHistoryManager.RefreshAsync();
+                await WishHistoryManager.UpdateUiStateAsync(_selectedBanner);
+            }            
+            _isLoading = false;
             StateHasChanged();
         }
 

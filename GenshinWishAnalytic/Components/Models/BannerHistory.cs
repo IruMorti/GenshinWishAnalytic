@@ -4,7 +4,7 @@ namespace GenshinWishAnalytic.Components.Models
 {
     public class BannerHistory
     {
-        public GatchaType GatchaType { get; set; } = GatchaType.PermanentBanner;
+        public GachaType GachaType { get; set; } = GachaType.PermanentBanner;
         public List<BannerInfo> Data { get; set; } = [];
     }
 

@@ -4,7 +4,7 @@ namespace GenshinWishAnalytic.Components.Models
 {
     public class ApiComponentBase : ComponentBase, IDisposable
     {
-        [Inject] public required ApiDataContext ApiDataContext { get; set; }
+        [Inject] public required WishAppState ApiDataContext { get; set; }
 
         protected override void OnInitialized() => ApiDataContext.StateChanged += OnStateChanged;
 

@@ -2,7 +2,7 @@
 
 namespace GenshinWishAnalytic.Components.Models
 {
-    public class ApiDataContext
+    public class WishAppState
     {
         public event EventHandler? StateChanged;
 

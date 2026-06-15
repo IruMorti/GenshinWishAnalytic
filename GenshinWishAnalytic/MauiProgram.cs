@@ -27,7 +27,7 @@ namespace GenshinWishAnalytic
             builder.Services.AddSingleton<WishHistoryStorage>();
             builder.Services.AddSingleton<UrlBuilder>();
             builder.Services.AddSingleton<WishAPIConnector>();
-            builder.Services.AddSingleton<ApiDataContext>();
+            builder.Services.AddSingleton<WishAppState>();
 #if DEBUG
             builder.Services.AddBlazorWebViewDeveloperTools();
     		builder.Logging.AddDebug();

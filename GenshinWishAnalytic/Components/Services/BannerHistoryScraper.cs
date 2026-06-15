@@ -5,19 +5,19 @@ namespace GenshinWishAnalytic.Components.Services
 {
     public class BannerHistoryScraper
     {
-        public async Task<BannerHistory> Load(GatchaType gatchaType)
+        public async Task<BannerHistory> Load(GachaType gachaType)
         {
-            if (gatchaType is not (GatchaType.CharacterBanner or GatchaType.WeaponBanner))
+            if (gachaType is not (GachaType.CharacterBanner or GachaType.WeaponBanner))
                 return new();
 
-            Uri uri = gatchaType is GatchaType.CharacterBanner
+            Uri uri = gachaType is GachaType.CharacterBanner
                 ? new("https://genshin-builds.com/en/banners/characters")
                 : new("https://genshin-builds.com/en/banners/weapons");
 
             HttpClient client = new();
             BannerHistory bannerHistory = new()
             {
-                GatchaType = gatchaType
+                GachaType = gachaType
             };
 
             try

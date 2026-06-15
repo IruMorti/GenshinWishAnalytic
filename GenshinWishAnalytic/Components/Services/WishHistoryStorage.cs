@@ -9,22 +9,22 @@ namespace GenshinWishAnalytic.Components.Services
     {
         FileInfo _file = new(Path.Combine(Environment.CurrentDirectory, "Wishes", "History.json"));
 
-        public bool Save(List<WishHistory> wishes, List<BannerHistory> banners)
+        public bool Save(List<WishHistory> wishHistories, List<BannerHistory> bannerHistories)
         {
             try
             {
                 if (_file.Exists is false)
                     CreateFileLocation();
 
-                string wishJson = JsonSerializer.Serialize(wishes);
-                string bannerJson = JsonSerializer.Serialize(banners);
+                string wishJson = JsonSerializer.Serialize(wishHistories);
+                string bannerJson = JsonSerializer.Serialize(bannerHistories);
                          
                 ArchiveData archiveData = new()
                 {
                     IntegrityHash = GetHash(wishJson + bannerJson),
                     LastUpdated = DateTime.Now,
-                    WishHistories = wishes,
-                    BannerHistories = banners,
+                    WishHistories = wishHistories,
+                    BannerHistories = bannerHistories,
                 };
 
                 string jsonData = JsonSerializer.Serialize(archiveData);
@@ -37,10 +37,10 @@ namespace GenshinWishAnalytic.Components.Services
             }
         }
 
-        public bool Load(out List<WishHistory> wishes, out List<BannerHistory> banners)
+        public bool Load(out List<WishHistory> wishHistories, out List<BannerHistory> bannerHistories)
         {          
-            banners = [];
-            wishes = [];
+            bannerHistories = [];
+            wishHistories = [];
 
             try
             {
@@ -64,8 +64,8 @@ namespace GenshinWishAnalytic.Components.Services
                 ArchiveData data = JsonSerializer.Deserialize<ArchiveData>(jsonData)
                     ?? throw new JsonException();
 
-                banners = data.BannerHistories;
-                wishes = data.WishHistories;
+                bannerHistories = data.BannerHistories;
+                wishHistories = data.WishHistories;
                 return true;
             }
             catch

@@ -1,18 +1,18 @@
 ﻿using GenshinWishAnalytic.Components.Models;
-using System.Threading.Tasks;
 
 namespace GenshinWishAnalytic.Components.Services
 {
     public class WishHistoryManager
     {
-        private readonly ApiDataContext _context;
+        private readonly WishAppState _context;
         private readonly WishAPIConnector _connector;
         private readonly WishHistoryStorage _storage;
         private readonly BannerHistoryScraper _bannerHistoryScraper;
-        private readonly Dictionary<GatchaType, WishHistory> _wishHistory = [];
-        private readonly Dictionary<GatchaType, BannerHistory> _bannerHistory = [];
+        private readonly Dictionary<GachaType, WishHistory> _wishHistory = [];
+        private readonly Dictionary<GachaType, BannerHistory> _bannerHistory = [];
+        private Task _loadingTask = Task.CompletedTask;
 
-        public WishHistoryManager(ApiDataContext context, WishAPIConnector connector, WishHistoryStorage storage, BannerHistoryScraper bannerHistoryScraper)
+        public WishHistoryManager(WishAppState context, WishAPIConnector connector, WishHistoryStorage storage, BannerHistoryScraper bannerHistoryScraper)
         {
             _context = context;
             _connector = connector;
@@ -20,78 +20,81 @@ namespace GenshinWishAnalytic.Components.Services
             _bannerHistoryScraper = bannerHistoryScraper;
         }
 
-        public async Task LoadAsync(GatchaType gatchaType)
+        public async Task UpdateUiStateAsync(GachaType gachaType)
         {
-            if (_wishHistory.ContainsKey(gatchaType) is false)
-                _wishHistory[gatchaType] = await _connector.CallAPI(gatchaType);
+            await _loadingTask;
 
-            _context.Wishes.Clear();
-            _context.Wishes.AddRange(_wishHistory[gatchaType].List);
+            if (_wishHistory.TryGetValue(gachaType, out var wishHistory))
+                _context.Wishes = wishHistory.List;
 
-            if (_bannerHistory.ContainsKey(gatchaType) is false)
-                _bannerHistory[gatchaType] = await _bannerHistoryScraper.Load(gatchaType);
+            if (_bannerHistory.TryGetValue(gachaType, out var bannerHistory))
+                _context.Banner = bannerHistory.Data;
 
-            _context.Banner.Clear();
-            _context.Banner.AddRange(_bannerHistory[gatchaType].Data);
+            if (_bannerHistory.ContainsKey(gachaType) && _wishHistory.ContainsKey(gachaType))
+                _context.WishesByBanner = MapWishesToBanners(_bannerHistory[gachaType].Data, _wishHistory[gachaType].List);
+
             _context.UpadateContext();
-            _storage.Save(_wishHistory.Values.ToList(), _bannerHistory.Values.ToList());
-
-            _context.WishesByBanner = SortWishes(_bannerHistory[gatchaType].Data, _wishHistory[gatchaType].List);
         }
 
-        private bool ValidateBanner(BannerInfo banner)
+        private async Task LoadAsync()
+        {
+            bool loaded = _storage.Load(out List<WishHistory> wishHistories, out List<BannerHistory> bannerHistories);
+
+            if (loaded is false)
+            {
+                await FetchAllFromApiAsync();
+                return;
+            }
+
+            foreach (GachaType gachaType in Enum.GetValues(typeof(GachaType)))
+            {
+                BannerHistory bannerHistory = bannerHistories.FirstOrDefault(b => b.GachaType == gachaType)
+                    ?? new() { GachaType = gachaType };
+
+                WishHistory wishHistory = wishHistories.FirstOrDefault(w => w.GachaType == gachaType)
+                    ?? new() { GachaType = gachaType };
+
+                if (bannerHistory.Data.Count > 0)
+                {
+                    BannerHistory newBannerHistory = new();
+                    if (IsBannerActive(bannerHistory.Data.First()) is false)
+                        newBannerHistory = await _bannerHistoryScraper.Load(gachaType);
+
+                    _bannerHistory[gachaType] = newBannerHistory.Data.Count is 0
+                        ? bannerHistory : newBannerHistory;
+                }
+                else
+                    _bannerHistory[gachaType] = await _bannerHistoryScraper.Load(gachaType);
+
+                var newWishHistory = await UpdateWishHistoryAsync(wishHistory);
+                _wishHistory[gachaType] = newWishHistory.List.Count is 0 ? wishHistory : newWishHistory;
+            }
+            _storage.Save(_wishHistory.Values.ToList(), _bannerHistory.Values.ToList());
+        }
+
+        private bool IsBannerActive(BannerInfo banner)
         {
             int days = (DateTime.Now - banner.Date).Days;
             return days < 20 ? true : false;
         }
 
-
-
-        private async Task LoadFromStorage()
+        private async Task FetchAllFromApiAsync()
         {
-            bool loaded = _storage.Load(out List<WishHistory> wishHistory, out List<BannerHistory> bannerHistory);
-            
-            if (loaded is false)
-            {
-                await LoadAll();
-                return;
-            }
-
-            foreach (GatchaType type in Enum.GetValues(typeof(GatchaType)))
-            {
-                var bHistory = bannerHistory.FirstOrDefault(b => b.GatchaType == type);
-                var wHistory = wishHistory.FirstOrDefault(w => w.GatchaType == type);
-
-                if (bHistory is not null)
-                {
-                    if (bHistory.Data.Count > 0)
-                    {
-                        _bannerHistory[type] = ValidateBanner(bHistory.Data.First()) is false
-                            ? await _bannerHistoryScraper.Load(type) : bHistory;
-                    }
-                }
-                wHistory = wHistory is null ? new() { GatchaType = type } : wHistory;
-                _wishHistory[type] = await MergeWishHistory(wHistory);
-            }
-            _storage.Save(_wishHistory.Values.ToList(), _bannerHistory.Values.ToList());
-        }
-
-        private async Task LoadAll()
-        {
-            foreach (GatchaType type in Enum.GetValues(typeof(GatchaType)))
+            foreach (GachaType type in Enum.GetValues(typeof(GachaType)))
             {
                 _bannerHistory[type] = await _bannerHistoryScraper.Load(type);
                 _wishHistory[type] = await _connector.CallAPI(type);
             }
+            _storage.Save(_wishHistory.Values.ToList(), _bannerHistory.Values.ToList());
         }
 
-        private async Task<WishHistory> MergeWishHistory(WishHistory wishHistory)
+        private async Task<WishHistory> UpdateWishHistoryAsync(WishHistory wishHistory)
         {
             GachaItem? firstGachaItem = wishHistory.List.FirstOrDefault();
             if (firstGachaItem is null)
-                return await _connector.CallAPI(wishHistory.GatchaType);
+                return await _connector.CallAPI(wishHistory.GachaType);
 
-            var newHistory = await _connector.CallAPI(wishHistory.GatchaType, firstGachaItem.Id);
+            var newHistory = await _connector.CallAPI(wishHistory.GachaType, firstGachaItem.Id);
             foreach (GachaItem gachaItem in newHistory.List)
             {
                 bool alreadyExists = wishHistory.List.Any(w =>
@@ -106,7 +109,7 @@ namespace GenshinWishAnalytic.Components.Services
             return wishHistory;
         }
 
-        private Dictionary<BannerInfo, List<GachaItem>> SortWishes(List<BannerInfo> banners, List<GachaItem> wishes)
+        private Dictionary<BannerInfo, List<GachaItem>> MapWishesToBanners(List<BannerInfo> banners, List<GachaItem> wishes)
         {
             Dictionary<BannerInfo, List<GachaItem>> wishesByBanner = [];
 
@@ -127,14 +130,10 @@ namespace GenshinWishAnalytic.Components.Services
             return wishesByBanner;
         }
 
-        public async void Reload()
-        {
-            await LoadFromStorage();
-        }
-
-        public async void Initialize()
-        {
-            await LoadFromStorage();
-        }
+        public Task RefreshAsync()
+            => LoadAsync();
+        
+        public void Initialize()
+            => _loadingTask = LoadAsync();        
     }
 }
