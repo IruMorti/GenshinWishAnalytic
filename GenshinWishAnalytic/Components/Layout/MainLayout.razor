@@ -21,11 +21,17 @@
         <MudIconButton @onclick="ToggleDark" Icon="@modeIcon" />
     </MudAppBar>
 
-    <MudMainContent>
+    <MudMainContent Style="padding-bottom: 40px;">
         @if (_isLoading is true)
         {
             <MudProgressLinear Style="position: fixed;" Color="Color.Primary" Indeterminate="true" />
         }
         @Body
     </MudMainContent>
+
+    <MudAppBar Bottom="true" Fixed="true" Elevation="0" Style="height: 30px; min-height: 30px; padding: 0 16px;">
+        <MudText Typo="Typo.caption">Version 1.0.0</MudText>
+        <MudSpacer />
+        <MudText Typo="Typo.caption">UID: xxxxxxxx</MudText>
+    </MudAppBar>
 </MudLayout>

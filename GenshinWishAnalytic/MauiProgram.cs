@@ -1,6 +1,7 @@
 ﻿using GenshinWishAnalytic.Components.Models;
 using GenshinWishAnalytic.Components.Services;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using MudBlazor.Services;
 
@@ -22,12 +23,13 @@ namespace GenshinWishAnalytic
             builder.Services.AddMauiBlazorWebView();
             builder.Services.AddMudServices();
 
-            builder.Services.AddSingleton<WishHistoryManager>();
-            builder.Services.AddSingleton<BannerHistoryScraper>();
-            builder.Services.AddSingleton<WishHistoryStorage>();
-            builder.Services.AddSingleton<UrlBuilder>();
-            builder.Services.AddSingleton<WishAPIConnector>();
-            builder.Services.AddSingleton<WishAppState>();
+            builder.Services.AddScoped<WishHistoryManager>();
+            builder.Services.AddScoped<BannerHistoryScraper>();
+            builder.Services.AddScoped<WishHistoryStorage>();
+            builder.Services.AddScoped<UrlBuilder>();
+            builder.Services.AddScoped<WishAPIConnector>();
+            builder.Services.AddScoped<WishAppState>();
+            builder.Services.AddScoped<NotificationService>();
 #if DEBUG
             builder.Services.AddBlazorWebViewDeveloperTools();
     		builder.Logging.AddDebug();

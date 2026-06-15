@@ -7,6 +7,11 @@ namespace GenshinWishAnalytic.Components.Services
 {
     public class WishHistoryStorage
     {
+        private readonly NotificationService _notify;
+
+        public WishHistoryStorage(NotificationService notify)
+            => _notify = notify;
+
         FileInfo _file = new(Path.Combine(Environment.CurrentDirectory, "Wishes", "History.json"));
 
         public bool Save(List<WishHistory> wishHistories, List<BannerHistory> bannerHistories)
@@ -18,7 +23,7 @@ namespace GenshinWishAnalytic.Components.Services
 
                 string wishJson = JsonSerializer.Serialize(wishHistories);
                 string bannerJson = JsonSerializer.Serialize(bannerHistories);
-                         
+
                 ArchiveData archiveData = new()
                 {
                     IntegrityHash = GetHash(wishJson + bannerJson),
@@ -38,7 +43,7 @@ namespace GenshinWishAnalytic.Components.Services
         }
 
         public bool Load(out List<WishHistory> wishHistories, out List<BannerHistory> bannerHistories)
-        {          
+        {
             bannerHistories = [];
             wishHistories = [];
 
@@ -48,30 +53,36 @@ namespace GenshinWishAnalytic.Components.Services
                     throw new FileNotFoundException();
 
                 string jsonData = File.ReadAllText(_file.FullName);
-       
+
                 using (JsonDocument doc = JsonDocument.Parse(jsonData))
                 {
                     var root = doc.RootElement;
                     string savedHash = root.GetProperty("IntegrityHash").GetString() ?? "";
-               
+
                     string rawWishes = root.GetProperty("WishHistories").GetRawText();
                     string rawBanners = root.GetProperty("BannerHistories").GetRawText();
 
                     if (savedHash.Equals(GetHash(rawWishes + rawBanners)) is false)
-                        throw new InvalidDataException("Hash-Prüfung fehlgeschlagen: Daten manipuliert!");
+                        throw new InvalidDataException("Security check failed: Corrupted data");
                 }
 
                 ArchiveData data = JsonSerializer.Deserialize<ArchiveData>(jsonData)
-                    ?? throw new JsonException();
+                    ?? throw new JsonException("Failed to read save data");
 
                 bannerHistories = data.BannerHistories;
                 wishHistories = data.WishHistories;
+                _notify.Success("History loaded from local storage");
                 return true;
             }
-            catch
+            catch (FileNotFoundException)
             {
-                return false;
+                _notify.Warning("No history saved yet");
             }
+            catch (Exception ex)
+            {
+                _notify.Error(ex.Message);
+            }
+            return false;
         }
 
         private string GetHash(string data)
