@@ -1,0 +1,25 @@
+﻿<MudStack Row="true" AlignItems="AlignItems.Center" Spacing="0">
+    <MudStack Row="true" Spacing="0" Justify="Justify.Center">
+        <div>
+            <MudText Color="Color.Inherit">
+                <b>Integrity failed.</b>
+            </MudText>
+            <MudText Typo="Typo.caption" Color="Color.Inherit" Style="opacity: 0.85; line-height: 1.2;">
+                Overwrite local storage with current wish history?
+            </MudText>
+        </div>
+    </MudStack>
+
+    <MudSpacer />
+
+    <MudStack Row="true" Spacing="0">
+        <MudButton Style="width: fit-content" Size="Size.Small" Variant="Variant.Text" Color="Color.Error" OnClick="() => OnDecision?.Invoke(true)">Yes</MudButton>
+        <MudButton Style="width: fit-content" Size="Size.Small" Variant="Variant.Text" Color="Color.Default" OnClick="() => OnDecision?.Invoke(false)">No</MudButton>
+    </MudStack>
+</MudStack>
+
+@code
+{
+    [Parameter]
+    public required Action<bool> OnDecision { get; set; }
+}

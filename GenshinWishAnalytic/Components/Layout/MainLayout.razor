@@ -10,7 +10,7 @@
     <MudAppBar Elevation="1">
         <MudText Typo="Typo.h5" Class="ml-3">Wish Dashboard</MudText>
         <MudSpacer />
-        <MudIconButton OnClick="Reload" Icon="@Icons.Material.Filled.Sync" />
+        <MudIconButton Disabled="_isLoading" OnClick="Reload" Icon="@Icons.Material.Filled.Sync" />
         <MudSelect Style="width: 1rem;" Value="@_selectedBanner" ReadOnly="_isLoading" T="GachaType" ValueChanged="ValueChanged">
             <MudSelectItem Value="GachaType.CharacterBanner">Character Banner</MudSelectItem>
             <MudSelectItem Value="GachaType.WeaponBanner">Weapon Banner</MudSelectItem>
@@ -29,9 +29,9 @@
         @Body
     </MudMainContent>
 
-    <MudAppBar Bottom="true" Fixed="true" Elevation="0" Style="height: 30px; min-height: 30px; padding: 0 16px;">
-        <MudText Typo="Typo.caption">Version 1.0.0</MudText>
+    <MudAppBar Bottom="true" Fixed="true" Elevation="1" Style="height: 30px; min-height: 30px; padding: 0 16px;">
+        <MudText Typo="Typo.caption">@WishHistoryManager?.Version</MudText>
         <MudSpacer />
-        <MudText Typo="Typo.caption">UID: xxxxxxxx</MudText>
+        <MudText Typo="Typo.caption">UID: @WishHistoryManager?.UID</MudText>
     </MudAppBar>
 </MudLayout>

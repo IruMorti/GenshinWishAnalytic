@@ -8,16 +8,20 @@ namespace GenshinWishAnalytic.Components.Services
         private readonly WishAPIConnector _connector;
         private readonly WishHistoryStorage _storage;
         private readonly BannerHistoryScraper _bannerHistoryScraper;
+        private readonly NotificationService _notify;
         private readonly Dictionary<GachaType, WishHistory> _wishHistory = [];
         private readonly Dictionary<GachaType, BannerHistory> _bannerHistory = [];
         private Task _loadingTask = Task.CompletedTask;
+        public string Version => GetBannerVersion();
+        public uint UID => GetUID();
 
-        public WishHistoryManager(WishAppState context, WishAPIConnector connector, WishHistoryStorage storage, BannerHistoryScraper bannerHistoryScraper)
+        public WishHistoryManager(WishAppState context, WishAPIConnector connector, WishHistoryStorage storage, BannerHistoryScraper bannerHistoryScraper, NotificationService notify)
         {
             _context = context;
             _connector = connector;
             _storage = storage;
             _bannerHistoryScraper = bannerHistoryScraper;
+            _notify = notify;
         }
 
         public async Task UpdateUiStateAsync(GachaType gachaType)
@@ -36,11 +40,23 @@ namespace GenshinWishAnalytic.Components.Services
             _context.UpadateContext();
         }
 
+        private string GetBannerVersion()
+        {
+            var b = _bannerHistory.FirstOrDefault(x => x.Value.Data.Count > 0);
+            return b.Value?.Data.FirstOrDefault()?.Version.ToUpper() ?? string.Empty;
+        }
+
+        private uint GetUID()
+        {
+            var w = _wishHistory.FirstOrDefault(x => x.Value.List.Count > 0);
+            return w.Value?.List.FirstOrDefault()?.Uid ?? 700000000;
+        }
+
         private async Task LoadAsync()
         {
-            bool loaded = _storage.Load(out List<WishHistory> wishHistories, out List<BannerHistory> bannerHistories);
+            var result = await _storage.LoadAsync();
 
-            if (loaded is false)
+            if (result.Success is false)
             {
                 await FetchAllFromApiAsync();
                 return;
@@ -48,10 +64,10 @@ namespace GenshinWishAnalytic.Components.Services
 
             foreach (GachaType gachaType in Enum.GetValues(typeof(GachaType)))
             {
-                BannerHistory bannerHistory = bannerHistories.FirstOrDefault(b => b.GachaType == gachaType)
+                BannerHistory bannerHistory = result.BannerHistories.FirstOrDefault(b => b.GachaType == gachaType)
                     ?? new() { GachaType = gachaType };
 
-                WishHistory wishHistory = wishHistories.FirstOrDefault(w => w.GachaType == gachaType)
+                WishHistory wishHistory = result.WishHistories.FirstOrDefault(w => w.GachaType == gachaType)
                     ?? new() { GachaType = gachaType };
 
                 if (bannerHistory.Data.Count > 0)

@@ -2,12 +2,14 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Threading.Tasks;
 
 namespace GenshinWishAnalytic.Components.Services
 {
     public class WishHistoryStorage
     {
         private readonly NotificationService _notify;
+        private bool _overwriteFile = true;
 
         public WishHistoryStorage(NotificationService notify)
             => _notify = notify;
@@ -16,6 +18,9 @@ namespace GenshinWishAnalytic.Components.Services
 
         public bool Save(List<WishHistory> wishHistories, List<BannerHistory> bannerHistories)
         {
+            if (_overwriteFile is false)
+                return false;
+
             try
             {
                 if (_file.Exists is false)
@@ -42,11 +47,8 @@ namespace GenshinWishAnalytic.Components.Services
             }
         }
 
-        public bool Load(out List<WishHistory> wishHistories, out List<BannerHistory> bannerHistories)
+        public async Task<(bool Success, List<WishHistory> WishHistories, List<BannerHistory> BannerHistories)> LoadAsync()
         {
-            bannerHistories = [];
-            wishHistories = [];
-
             try
             {
                 if (_file.Exists is false)
@@ -69,20 +71,22 @@ namespace GenshinWishAnalytic.Components.Services
                 ArchiveData data = JsonSerializer.Deserialize<ArchiveData>(jsonData)
                     ?? throw new JsonException("Failed to read save data");
 
-                bannerHistories = data.BannerHistories;
-                wishHistories = data.WishHistories;
                 _notify.Success("History loaded from local storage");
-                return true;
+                return (true, data.WishHistories, data.BannerHistories);
             }
             catch (FileNotFoundException)
             {
                 _notify.Warning("No history saved yet");
             }
+            catch (InvalidDataException)
+            {
+                _overwriteFile = await _notify.ConfirmFileOverwriteAsync();                
+            }
             catch (Exception ex)
             {
                 _notify.Error(ex.Message);
             }
-            return false;
+            return (false, [], []);
         }
 
         private string GetHash(string data)
