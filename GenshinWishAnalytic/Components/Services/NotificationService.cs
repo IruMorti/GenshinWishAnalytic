@@ -1,20 +1,18 @@
-﻿using GenshinWishAnalytic.Components.Dashboard;
-using GenshinWishAnalytic.Components.SnackDialogs;
+﻿using GenshinWishAnalytic.Components.SnackDialogs;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
-using MudBlazor.Charts;
-using System;
 
 namespace GenshinWishAnalytic.Components.Services
 {
     public class NotificationService
     {
-
         private ISnackbar _snackbar;
+        private Snackbar? _waitingSnackbar = null;
 
         public NotificationService(ISnackbar snackbar)
         {
             _snackbar = snackbar;
+            _snackbar.Configuration.ShowCloseIcon = false;
             _snackbar.Configuration.SnackbarVariant = Variant.Outlined;
             _snackbar.Configuration.MaxDisplayedSnackbars = 2;
             _snackbar.Configuration.VisibleStateDuration = 2000;
@@ -23,10 +21,7 @@ namespace GenshinWishAnalytic.Components.Services
 
         public void Error(string text)
         {
-            _snackbar.Add(text, Severity.Error, s =>
-            {               
-                s.ShowCloseIcon = false;
-            });
+            _snackbar.Add(text, Severity.Error);
         }
 
         public void Success(string text)
@@ -34,26 +29,20 @@ namespace GenshinWishAnalytic.Components.Services
             _snackbar.Add(text, Severity.Success, s =>
             {
                 s.Icon = Icons.Material.Filled.Check;
-                s.ShowCloseIcon = false;
             });
         }
 
         public void Warning(string text)
         {
-            _snackbar.Add(text, Severity.Warning, s =>
-            {               
-                s.ShowCloseIcon = false;
-            });
+            _snackbar.Add(text, Severity.Warning);
         }
 
         public void Info(string text)
         {
-            _snackbar.Add(text, Severity.Info, s =>
-            {               
-                s.ShowCloseIcon = false;
-            });
+            _snackbar.Add(text, Severity.Info);
         }
 
+        //Custom notifications
         public Task<bool> ConfirmFileOverwriteAsync()
         {
             TaskCompletionSource<bool> tcs = new();
@@ -73,11 +62,30 @@ namespace GenshinWishAnalytic.Components.Services
 
             _snackbar.Add(customSnackbar, Severity.Warning, config =>
             {
-                config.RequireInteraction = true;
-                config.ShowCloseIcon = false;            
+                config.RequireInteraction = true;                     
             });
 
             return tcs.Task;
+        }
+
+        public void ShowWaitingForGame(bool showWaitingForGame)
+        {
+            RenderFragment content = builder =>
+            {
+                builder.OpenComponent<WaitingForGameSnackbar>(0);              
+                builder.CloseComponent();
+            };
+
+            if (showWaitingForGame && _waitingSnackbar is null)
+            {
+                _waitingSnackbar = _snackbar.Add(content, Severity.Info, config =>
+                {
+                    config.RequireInteraction = true;
+                    config.HideIcon = true;
+                });
+            }
+            else if (_waitingSnackbar is not null)            
+                _snackbar.Remove(_waitingSnackbar);            
         }
     }
 }

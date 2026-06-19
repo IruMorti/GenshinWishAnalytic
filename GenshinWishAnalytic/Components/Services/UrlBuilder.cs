@@ -1,22 +1,40 @@
-﻿using System.Text.RegularExpressions;
+﻿using GenshinWishAnalytic.Components.Models;
+using System;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 
 namespace GenshinWishAnalytic.Components.Services
 {
     public class UrlBuilder
     {
-        private string Expand(string p) => Environment.ExpandEnvironmentVariables(p);
+        private NotificationService _notify;
 
-        private string GetGenshinLogPath()
+        public UrlBuilder(NotificationService notify)
+            => _notify = notify;
+
+        public async Task<string> FetchApiUrlAsync()
         {
-            string global = Expand("%userprofile%/AppData/LocalLow/miHoYo/Genshin Impact/output_log.txt");
+            _notify.ShowWaitingForGame(true);
 
-            if (File.Exists(global) is true)
-                return global;
-
+            using (var tiemr = new PeriodicTimer(TimeSpan.FromSeconds(5)))
+            {
+                do
+                {
+                    if (GetGenshinWishUrl(out string url))
+                    {
+                        if (await ValidateApiUrlAsync(url))
+                        {
+                            _notify.ShowWaitingForGame(false);
+                            return url;
+                        }
+                    }
+                } while (await tiemr.WaitForNextTickAsync());
+            }
             return string.Empty;
         }
-     
-        public bool GetGenshinWishUrl(out string url)
+
+        private bool GetGenshinWishUrl(out string url)
         {
             url = string.Empty;
 
@@ -36,7 +54,7 @@ namespace GenshinWishAnalytic.Components.Services
 
             using (StreamReader sr = new(fs))
             {
-                log = sr.ReadToEnd();              
+                log = sr.ReadToEnd();
             }
 
             var match = Regex.Match(log, @".:/.*?(GenshinImpact_Data|YuanShen_Data)");
@@ -80,6 +98,40 @@ namespace GenshinWishAnalytic.Components.Services
 
             url = $"{urlMatch.Value}&page=1&size=20";
             return true;
+        }
+
+        private async Task<bool> ValidateApiUrlAsync(string apiUrl)
+        {
+            using HttpClient client = new();
+
+            var response = await client.GetAsync(apiUrl.Replace("size=20", "size=1"));
+            if (response.IsSuccessStatusCode is false)
+                return false;
+
+            string content = await response.Content.ReadAsStringAsync();
+            var options = new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true,
+                NumberHandling = JsonNumberHandling.AllowReadingFromString
+            };
+
+            RootResponse? root = JsonSerializer.Deserialize<RootResponse>(content, options);
+            if (root?.Data is null || root.Retcode == -101)
+                return false;
+
+            return true;
+        }
+
+        private string Expand(string p) => Environment.ExpandEnvironmentVariables(p);
+
+        private string GetGenshinLogPath()
+        {
+            string global = Expand("%userprofile%/AppData/LocalLow/miHoYo/Genshin Impact/output_log.txt");
+
+            if (File.Exists(global) is true)
+                return global;
+
+            return string.Empty;
         }
     }
 }

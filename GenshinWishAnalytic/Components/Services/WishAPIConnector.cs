@@ -19,7 +19,7 @@ namespace GenshinWishAnalytic.Components.Services
         public async Task<WishHistory> CallAPI(GachaType gachaType, ulong stopAtId)
         {
             ulong endId = 0;
-            string url = await FetchValidAuthKey();
+            string url = await _urlBuilder.FetchApiUrlAsync();
             WishHistory wishHistory = new() { GachaType = gachaType };
 
             try
@@ -29,8 +29,7 @@ namespace GenshinWishAnalytic.Components.Services
                     string apiUrl = $"{url}&gacha_type={(int)gachaType}&end_id={endId}";
                     using HttpClient client = new();
 
-                    var response = await client.GetAsync(apiUrl);
-                    Console.WriteLine($"Status: {response.StatusCode} Url: {url}");
+                    var response = await client.GetAsync(apiUrl);                  
                     if (response.IsSuccessStatusCode is false) break;
 
                     string content = await response.Content.ReadAsStringAsync();
@@ -57,19 +56,7 @@ namespace GenshinWishAnalytic.Components.Services
 
             }
             return wishHistory;
-        }
-
-        private async Task<string> FetchValidAuthKey()
-        {
-            var tiemr = new PeriodicTimer(TimeSpan.FromSeconds(5));
-            do
-            {
-                if (_urlBuilder.GetGenshinWishUrl(out string url))
-                    return url;
-            } while (await tiemr.WaitForNextTickAsync());
-
-            return string.Empty;
-        }
+        }      
     }
 
     public enum GachaType
