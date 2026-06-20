@@ -55,6 +55,7 @@ namespace GenshinWishAnalytic.Components.Services
         private async Task LoadAsync()
         {
             var result = await _storage.LoadAsync();
+            await _connector.ConnectAsync();
 
             if (result.Success is false)
             {
@@ -86,6 +87,7 @@ namespace GenshinWishAnalytic.Components.Services
                 _wishHistory[gachaType] = newWishHistory.List.Count is 0 ? wishHistory : newWishHistory;
             }
             _storage.Save(_wishHistory.Values.ToList(), _bannerHistory.Values.ToList());
+            _connector.Disconnect();
         }
 
         private bool IsBannerActive(BannerInfo banner)
@@ -99,7 +101,7 @@ namespace GenshinWishAnalytic.Components.Services
             foreach (GachaType type in Enum.GetValues(typeof(GachaType)))
             {
                 _bannerHistory[type] = await _bannerHistoryScraper.Load(type);
-                _wishHistory[type] = await _connector.CallAPI(type);
+                _wishHistory[type] = await _connector.GetAsync(type);
             }
             _storage.Save(_wishHistory.Values.ToList(), _bannerHistory.Values.ToList());
         }
@@ -108,9 +110,9 @@ namespace GenshinWishAnalytic.Components.Services
         {
             GachaItem? firstGachaItem = wishHistory.List.FirstOrDefault();
             if (firstGachaItem is null)
-                return await _connector.CallAPI(wishHistory.GachaType);
+                return await _connector.GetAsync(wishHistory.GachaType);
 
-            var newHistory = await _connector.CallAPI(wishHistory.GachaType, firstGachaItem.Id);
+            var newHistory = await _connector.GetAsync(wishHistory.GachaType, firstGachaItem.Id);
             foreach (GachaItem gachaItem in newHistory.List)
             {
                 bool alreadyExists = wishHistory.List.Any(w =>

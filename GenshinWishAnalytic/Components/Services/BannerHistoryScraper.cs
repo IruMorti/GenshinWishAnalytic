@@ -5,6 +5,11 @@ namespace GenshinWishAnalytic.Components.Services
 {
     public class BannerHistoryScraper
     {
+        private readonly NotificationService _notify;
+
+        public BannerHistoryScraper(NotificationService notify)
+            => _notify = notify;
+
         public async Task<BannerHistory> Load(GachaType gachaType)
         {
             if (gachaType is not (GachaType.CharacterBanner or GachaType.WeaponBanner))
@@ -39,6 +44,7 @@ namespace GenshinWishAnalytic.Components.Services
             }
             catch (Exception ex)
             {
+                _notify.Error(ex.Message);
                 client.Dispose();
             }
             return new();
