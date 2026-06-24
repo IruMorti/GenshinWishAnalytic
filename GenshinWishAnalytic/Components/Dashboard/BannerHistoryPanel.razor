@@ -1,0 +1,44 @@
+﻿@using GenshinWishAnalytic.Components.Models
+@inherits ApiComponentBase
+
+@if (ApiDataContext.Banner.Count > 0)
+{
+    <MudTable Virtualize="true" Dense="true"
+              @ref="_table";
+              Height="22rem" FixedHeader="true"
+              Elevation="2"
+              Filter="FilterFunc"
+              Items="@ApiDataContext.Banner">
+        <ToolBarContent>
+            <MudStack Row AlignItems="AlignItems.Center" Style="width: 100%;">
+                <MudStack Row AlignItems="AlignItems.Center">
+                    <MudText Typo="Typo.h6">
+                        Banner (@_table?.FilteredItems.Count())
+                    </MudText>
+                </MudStack>
+
+                <MudSpacer />
+
+                <MudStack Row AlignItems="AlignItems.Center">
+                    <MudTextField @bind-Value="_searchString"
+                                  Placeholder="Search"
+                                  Adornment="Adornment.End"
+                                  AdornmentIcon="@Icons.Material.Filled.Search"
+                                  IconSize="Size.Medium"
+                                  Style="width: 18rem;" />
+                </MudStack>
+            </MudStack>
+        </ToolBarContent>
+        <HeaderContent>
+            <MudTh>5-Stars</MudTh>
+            <MudTh>Date</MudTh>
+            <MudTh>Version</MudTh>
+        </HeaderContent>
+
+        <RowTemplate>
+            <MudTd>@(string.Join(" / ", context.FiveStars))</MudTd>
+            <MudTd>@context.Date.ToString("dd.MM.yyyy")</MudTd>
+            <MudTd>@context.Version</MudTd>
+        </RowTemplate>
+    </MudTable>
+}

@@ -1,52 +1,50 @@
 ﻿@using GenshinWishAnalytic.Components.Models
 @inherits ApiComponentBase
 
-<MudItem xs="12">
-    <MudTable Virtualize="true" Dense="true"
-              Height="22rem" FixedHeader="true"              
-              Elevation="2"
-              RowClassFunc="@GetRowClass"
-              Filter="FilterFunc" @ref="@_table"
-              Items="@ApiDataContext.Wishes">
-        <ToolBarContent>
-            <MudStack Row AlignItems="AlignItems.Center" Style="width: 100%;">
-                <MudStack Row AlignItems="AlignItems.Center">
-                    <MudText Typo="Typo.h6">
-                        Wishes (@_table?.FilteredItems.Count())
-                    </MudText>
-                </MudStack>
-
-                <MudSpacer />
-
-                <MudStack Row AlignItems="AlignItems.Center">
-                    <span>Highlighting:</span>
-                    <MudSwitch @bind-Value="_highlightingEnabled" Color="Color.Primary" />
-                    <MudTextField @bind-Value="_searchString"
-                                  Placeholder="Search"
-                                  Adornment="Adornment.End"
-                                  AdornmentIcon="@Icons.Material.Filled.Search"
-                                  IconSize="Size.Medium"
-                                  Style="width: 18rem;" />
-                </MudStack>
+<MudTable Virtualize="true" Dense="true"
+            Height="22rem" FixedHeader="true"              
+            Elevation="2"
+            RowClassFunc="@GetRowClass"
+            Filter="FilterFunc" @ref="@_table"
+            Items="@ApiDataContext.Wishes">
+    <ToolBarContent>
+        <MudStack Row AlignItems="AlignItems.Center" Style="width: 100%;">
+            <MudStack Row AlignItems="AlignItems.Center">
+                <MudText Typo="Typo.h6">
+                    Wishes (@_table?.FilteredItems.Count())
+                </MudText>
             </MudStack>
-        </ToolBarContent>
-        <HeaderContent>
-            <MudTh>Name</MudTh>
-            <MudTh>Type</MudTh>
-            <MudTh>Date</MudTh>
-            <MudTh>Rank</MudTh>
-        </HeaderContent>
 
-        <RowTemplate>
-            <MudTd>@context.Name</MudTd>
-            <MudTd>@context.Item_Type</MudTd>
-            <MudTd>@context.DateTime</MudTd>
-            <MudTd>
-                <StarsDisplay Count="@Convert.ToInt32(context.Rank_Type)" />
-            </MudTd>
-        </RowTemplate>
-    </MudTable>
-</MudItem>
+            <MudSpacer />
+
+            <MudStack Row AlignItems="AlignItems.Center">
+                <span>Highlighting:</span>
+                <MudSwitch @bind-Value="_highlightingEnabled" Color="Color.Primary" />
+                <MudTextField @bind-Value="_searchString"
+                                Placeholder="Search"
+                                Adornment="Adornment.End"
+                                AdornmentIcon="@Icons.Material.Filled.Search"
+                                IconSize="Size.Medium"
+                                Style="width: 18rem;" />
+            </MudStack>
+        </MudStack>
+    </ToolBarContent>
+    <HeaderContent>
+        <MudTh>Name</MudTh>
+        <MudTh>Type</MudTh>
+        <MudTh>Date</MudTh>
+        <MudTh>Rank</MudTh>
+    </HeaderContent>
+
+    <RowTemplate>
+        <MudTd>@context.Name</MudTd>
+        <MudTd>@context.Item_Type</MudTd>
+        <MudTd>@context.DateTime</MudTd>
+        <MudTd>
+            <StarsDisplay Count="@Convert.ToInt32(context.Rank_Type)" />
+        </MudTd>
+    </RowTemplate>
+</MudTable>
 
 <style>
     .row-legendary {
