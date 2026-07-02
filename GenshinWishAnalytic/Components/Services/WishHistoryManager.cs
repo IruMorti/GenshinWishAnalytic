@@ -12,8 +12,8 @@ namespace GenshinWishAnalytic.Components.Services
         private readonly Dictionary<GachaType, WishHistory> _wishHistory = [];
         private readonly Dictionary<GachaType, BannerHistory> _bannerHistory = [];
         private Task _loadingTask = Task.CompletedTask;
-        public string Version => GetBannerVersion();
-        public uint UID => GetUID();
+        public string? Version => GetBannerVersion();
+        public uint? UID => GetUID();
 
         public WishHistoryManager(WishAppState context, WishAPIConnector connector, WishHistoryStorage storage, BannerHistoryScraper bannerHistoryScraper, NotificationService notify)
         {
@@ -40,16 +40,16 @@ namespace GenshinWishAnalytic.Components.Services
             _context.UpadateContext();
         }
 
-        private string GetBannerVersion()
+        private string? GetBannerVersion()
         {
             var b = _bannerHistory.FirstOrDefault(x => x.Value.Data.Count > 0);
-            return b.Value?.Data.FirstOrDefault()?.Version.ToUpper() ?? string.Empty;
+            return b.Value?.Data.FirstOrDefault()?.Version.ToUpper();
         }
 
-        private uint GetUID()
+        private uint? GetUID()
         {
             var w = _wishHistory.FirstOrDefault(x => x.Value.List.Count > 0);
-            return w.Value?.List.FirstOrDefault()?.Uid ?? 700000000;
+            return w.Value?.List.FirstOrDefault()?.Uid;
         }
 
         private async Task LoadAsync()
@@ -113,15 +113,14 @@ namespace GenshinWishAnalytic.Components.Services
                 return await _connector.GetAsync(wishHistory.GachaType);
 
             var newHistory = await _connector.GetAsync(wishHistory.GachaType, firstGachaItem.Id);
-            foreach (GachaItem gachaItem in newHistory.List)
+            foreach (GachaItem gachaItem in newHistory.List.OrderBy(g => g.DateTime))
             {
-                bool alreadyExists = wishHistory.List.Any(w =>
-                    w.Name == gachaItem.Name &&
-                    w.DateTime == gachaItem.DateTime
-                );
+                bool alreadyExists = 
+                    firstGachaItem.Name == gachaItem.Name &&
+                    firstGachaItem.DateTime == gachaItem.DateTime;                
 
                 if (alreadyExists is false)
-                    wishHistory.List.Add(gachaItem);
+                    wishHistory.List.Insert(0, gachaItem);
                 else break;
             }
             return wishHistory;

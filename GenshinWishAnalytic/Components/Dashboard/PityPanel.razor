@@ -2,7 +2,8 @@
 @inherits ApiComponentBase
 
 <MudText Typo="Typo.h6">Last Pitys</MudText>
-<MudItem xs="12">
+@if (ApiDataContext.Wishes.Count > 0)
+{
     <MudTable Elevation="0" Dense="true" Items="@GetPity()">
         <RowTemplate>
             <MudTd>@context.Name</MudTd>
@@ -12,4 +13,8 @@
             </MudTd>
         </RowTemplate>
     </MudTable>
-</MudItem>
+}
+else
+{
+    <MudSkeleton Height="5rem" />
+}

@@ -6,7 +6,7 @@
 <MudDialogProvider />
 <MudSnackbarProvider />
 
-<MudLayout Style="min-height: 100%;">
+<MudLayout Style="min-height: 100%; border-bottom: 1px solid #666666;">
     <MudAppBar Elevation="1">
         <MudText Typo="Typo.h5" Class="ml-3">Wish Dashboard</MudText>
         <MudSpacer />
@@ -24,14 +24,23 @@
     <MudMainContent Style="padding-bottom: 40px;">
         @if (_isLoading is true)
         {
-            <MudProgressLinear Style="position: fixed;" Color="Color.Primary" Indeterminate="true" />
+            <MudProgressLinear Style="position: fixed; z-index: 9999;" Color="Color.Primary" Indeterminate="true" />
         }
         @Body
     </MudMainContent>
 
-    <MudAppBar Bottom="true" Fixed="true" Elevation="1" Style="height: 30px; min-height: 30px; padding: 0 16px;">
-        <MudText Typo="Typo.caption">@WishHistoryManager?.Version</MudText>
-        <MudSpacer />
-        <MudText Typo="Typo.caption">UID: @WishHistoryManager?.UID</MudText>
+    <MudAppBar Bottom="true" Fixed="true" Style="height: 30px; min-height: 30px; padding: 0 16px; border-top: 1px solid #666666;">
+        @if (WishHistoryManager?.Version is null || WishHistoryManager?.UID is null)
+        {
+            <MudSkeleton Width="5rem" />
+            <MudSpacer />
+            <MudSkeleton Width="5rem" />
+        }
+        else
+        {
+            <MudText Typo="Typo.caption">@WishHistoryManager?.Version</MudText>
+            <MudSpacer />
+            <MudText Typo="Typo.caption">UID: @WishHistoryManager?.UID</MudText>
+        }
     </MudAppBar>
 </MudLayout>

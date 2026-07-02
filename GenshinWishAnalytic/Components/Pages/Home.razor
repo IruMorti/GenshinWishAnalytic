@@ -1,4 +1,6 @@
 ﻿@page "/"
+@using GenshinWishAnalytic.Components.Models
+@inherits ApiComponentBase
 
 <MudContainer Class="mt-8 px-8" MaxWidth="MaxWidth.False">
     <MudGrid>
@@ -18,10 +20,14 @@
             </MudPaper>
         </MudItem>
         <MudItem xs="12">
-            <GenshinWishAnalytic.Components.Dashboard.WishHistoryPanel />
-        </MudItem>
-        <MudItem xs="12">
-            <GenshinWishAnalytic.Components.Dashboard.BannerHistoryPanel />
+            <MudTabs Elevation="2" Rounded="true" ApplyEffectsToContainer="true">
+                <MudTabPanel Text="Wishes">
+                    <GenshinWishAnalytic.Components.Dashboard.WishHistoryPanel />
+                </MudTabPanel>
+                <MudTabPanel Disabled="ApiDataContext.Banner.Count == 0"  Text="Banner">
+                    <GenshinWishAnalytic.Components.Dashboard.BannerHistoryPanel />
+                </MudTabPanel>
+            </MudTabs>
         </MudItem>
     </MudGrid>
 </MudContainer>

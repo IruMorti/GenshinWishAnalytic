@@ -2,9 +2,30 @@
 @inherits ApiComponentBase
 
 <MudText Typo="Typo.h6">Pull Overview</MudText>
-<MudChart ChartType="ChartType.Bar" 
-    ChartSeries="@GetChartSeries()" 
-    XAxisLabels="@_xAxisLabels" 
-    Width="100%" Height="10rem"
-    AxisChartOptions="new() { MatchBoundsToSize = true }" 
-    ChartOptions="@_options" />
+
+@if (ApiDataContext.Banner.Count is 0)
+{
+    <MudChart ChartType="ChartType.Bar"
+              ChartSeries="@GetChartSeries()"
+              XAxisLabels="@_xAxisLabels"
+              Width="100%" Height="10rem"
+              AxisChartOptions="new() { MatchBoundsToSize = true }"
+              ChartOptions="@_options" />
+}
+else
+{
+    <MudTable Items="WishesByBanner()" Height="15rem" Dense="true">
+        <HeaderContent>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd>
+                <MudStack Row>
+                    @context.Label
+                    <MudSpacer />
+                    @context.Count
+                </MudStack>
+                <MudProgressLinear Color="Color.Primary" Value="@context.Value" />
+            </MudTd>
+        </RowTemplate>
+    </MudTable>
+}

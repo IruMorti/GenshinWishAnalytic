@@ -1,6 +1,4 @@
-﻿using GenshinWishAnalytic.Components.Models;
-using MudBlazor;
-
+﻿using MudBlazor;
 
 namespace GenshinWishAnalytic.Components.Dashboard
 {   
@@ -63,5 +61,36 @@ namespace GenshinWishAnalytic.Components.Dashboard
                 Data = wishes.ToArray(),
             }};
         }
+
+        private IEnumerable<ChartData> WishesByBanner()
+        {
+            var wishesByBanner = ApiDataContext.WishesByBanner;
+            if (wishesByBanner.Values.Count is 0)
+                return [];
+
+            List<ChartData> data = [];
+            double max = wishesByBanner.Values.Max(x => x.Count) / 100.0;
+            
+            foreach (var kv in wishesByBanner)
+            {
+                if (kv.Value.Count is 0)
+                    continue;
+
+                data.Add(new ChartData()
+                {
+                    Label = string.Join(" / ", kv.Key.FiveStars),
+                    Count = kv.Value.Count,
+                    Value = kv.Value.Count * max
+                });
+            }
+            return data;
+        }
+    }
+
+    public struct ChartData 
+    { 
+        public string Label { get; set; }
+        public int Count { get; set; }
+        public double Value { get; set; }
     }
 }

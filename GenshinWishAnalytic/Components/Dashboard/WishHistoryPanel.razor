@@ -2,11 +2,11 @@
 @inherits ApiComponentBase
 
 <MudTable Virtualize="true" Dense="true"
-            Height="22rem" FixedHeader="true"              
-            Elevation="2"
-            RowClassFunc="@GetRowClass"
-            Filter="FilterFunc" @ref="@_table"
-            Items="@ApiDataContext.Wishes">
+          Height="22rem" FixedHeader="true"
+          Elevation="2"        
+          RowClassFunc="@GetRowClass"
+          Filter="FilterFunc" @ref="@_table"
+          Items="@ApiDataContext.Wishes">
     <ToolBarContent>
         <MudStack Row AlignItems="AlignItems.Center" Style="width: 100%;">
             <MudStack Row AlignItems="AlignItems.Center">
@@ -21,11 +21,11 @@
                 <span>Highlighting:</span>
                 <MudSwitch @bind-Value="_highlightingEnabled" Color="Color.Primary" />
                 <MudTextField @bind-Value="_searchString"
-                                Placeholder="Search"
-                                Adornment="Adornment.End"
-                                AdornmentIcon="@Icons.Material.Filled.Search"
-                                IconSize="Size.Medium"
-                                Style="width: 18rem;" />
+                              Placeholder="Search"
+                              Adornment="Adornment.End"
+                              AdornmentIcon="@Icons.Material.Filled.Search"
+                              IconSize="Size.Medium"
+                              Style="width: 18rem;" />
             </MudStack>
         </MudStack>
     </ToolBarContent>
@@ -35,7 +35,6 @@
         <MudTh>Date</MudTh>
         <MudTh>Rank</MudTh>
     </HeaderContent>
-
     <RowTemplate>
         <MudTd>@context.Name</MudTd>
         <MudTd>@context.Item_Type</MudTd>
