@@ -15,16 +15,14 @@
             </MudPaper>
         </MudItem>
         <MudItem xs="12">
-            <MudPaper Elevation="2" Class="pa-4">
-                <GenshinWishAnalytic.Components.Dashboard.PullOverviewPanel />
-            </MudPaper>
+            <GenshinWishAnalytic.Components.Dashboard.PullOverviewPanel />
         </MudItem>
         <MudItem xs="12">
             <MudTabs Elevation="2" Rounded="true" ApplyEffectsToContainer="true">
                 <MudTabPanel Text="Wishes">
                     <GenshinWishAnalytic.Components.Dashboard.WishHistoryPanel />
                 </MudTabPanel>
-                <MudTabPanel Disabled="ApiDataContext.Banner.Count == 0"  Text="Banner">
+                <MudTabPanel Disabled="ApiDataContext.Banner.Count == 0" Text="Banner">
                     <GenshinWishAnalytic.Components.Dashboard.BannerHistoryPanel />
                 </MudTabPanel>
             </MudTabs>

@@ -2,8 +2,8 @@
 @inherits ApiComponentBase
 
 <MudTable Virtualize="true" Dense="true"
-          Height="22rem" FixedHeader="true"
-          Elevation="2"        
+          Height="21rem" FixedHeader="true"
+          Class="pb-4"
           RowClassFunc="@GetRowClass"
           Filter="FilterFunc" @ref="@_table"
           Items="@ApiDataContext.Wishes">
