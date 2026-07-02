@@ -55,18 +55,13 @@ namespace GenshinWishAnalytic.Components.Services
                     if (root?.Data?.List == null || root.Data.List.Count == 0) 
                         break;
 
-                    var currentBatch = root.Data.List;
-                    int stopIndex = currentBatch.FindIndex(x => x.Id == stopAtId);
-
-                    if (stopIndex >= 0)
-                    {
-                        wishHistory.List.AddRange(currentBatch.Take(stopIndex));
+                    var batch = root.Data.List;
+                    wishHistory.List.AddRange(batch);
+                    
+                    if (batch.Any(x => x.Id == stopAtId))
                         break;
-                    }
 
-                    wishHistory.List.AddRange(currentBatch);
-                    endId = currentBatch[^1].Id;
-
+                    endId = batch[^1].Id;
                     await Task.Delay(200);
                 }
             }

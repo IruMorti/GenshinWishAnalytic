@@ -113,15 +113,17 @@ namespace GenshinWishAnalytic.Components.Services
                 return await _connector.GetAsync(wishHistory.GachaType);
 
             var newHistory = await _connector.GetAsync(wishHistory.GachaType, firstGachaItem.Id);
-            foreach (GachaItem gachaItem in newHistory.List.OrderBy(g => g.DateTime))
-            {
-                bool alreadyExists = 
-                    firstGachaItem.Name == gachaItem.Name &&
-                    firstGachaItem.DateTime == gachaItem.DateTime;                
+            newHistory.List.Reverse();
 
+            foreach (GachaItem gachaItem in newHistory.List)
+            {
+                bool alreadyExists = wishHistory.List.Any(w =>
+                    w.Name == gachaItem.Name &&
+                    w.Id == gachaItem.Id &&
+                    w.DateTime == gachaItem.DateTime);
+                
                 if (alreadyExists is false)
-                    wishHistory.List.Insert(0, gachaItem);
-                else break;
+                    wishHistory.List.Insert(0, gachaItem);            
             }
             return wishHistory;
         }
