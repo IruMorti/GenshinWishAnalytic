@@ -1,7 +1,11 @@
 ﻿@using GenshinWishAnalytic.Components.Models
 @inherits ApiComponentBase
 
-<MudTable Items="GetChartSeries()" Class="pb-4" Height="9rem" Dense="true">
+<MudTable Items="GetChartSeries()" Class="pb-4" Height="calc(9rem + 3px)"
+          Loading="@(ApiDataContext.Wishes.Count is 0)" Dense="true">    
+    <LoadingContentBody>
+        <TableLoadingSkeleton Rows="4" Cols="1" />
+    </LoadingContentBody>
     <ToolBarContent>
         <MudText Typo="Typo.h6">Pull Overview</MudText>
     </ToolBarContent>

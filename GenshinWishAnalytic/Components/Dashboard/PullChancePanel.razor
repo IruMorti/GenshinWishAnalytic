@@ -1,20 +1,19 @@
 ﻿@using GenshinWishAnalytic.Components.Models
 @inherits ApiComponentBase
 
-<MudText Typo="Typo.h6">Pull Chances</MudText>
-@if (ApiDataContext.Wishes.Count > 0)
-{
-    <MudTable Elevation="0" Dense="true" Items="@GetPullData()">
-        <RowTemplate>
-            <MudTd>@context.AvgPulls Pulls</MudTd>
-            <MudTd>@context.PullRate %</MudTd>
-            <MudTd>
-                <StarsDisplay Count="@context.Rank" />
-            </MudTd>
-        </RowTemplate>
-    </MudTable>
-}
-else
-{
-    <MudSkeleton Height="5rem" />
-}
+<MudTable Items="@GetPullData()" Class="pb-4" 
+          Loading="@(ApiDataContext.Wishes.Count is 0)" Dense="true">
+    <LoadingContentBody>
+        <TableLoadingSkeleton Rows="2" Cols="3" />
+    </LoadingContentBody>
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">Pull Chances</MudText>
+    </ToolBarContent>
+    <RowTemplate>
+        <MudTd>@context.AvgPulls Pulls</MudTd>
+        <MudTd>@context.PullRate %</MudTd>
+        <MudTd>
+            <StarsDisplay Count="@context.Rank" />
+        </MudTd>
+    </RowTemplate>
+</MudTable>

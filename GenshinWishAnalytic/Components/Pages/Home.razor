@@ -5,20 +5,16 @@
 <MudContainer Class="mt-8 px-8" MaxWidth="MaxWidth.False">
     <MudGrid>
         <MudItem xs="12" sm="6" md="6">
-            <MudPaper Elevation="2" Class="pa-4">
-                <GenshinWishAnalytic.Components.Dashboard.PityPanel />
-            </MudPaper>
+            <GenshinWishAnalytic.Components.Dashboard.PityPanel />
         </MudItem>
         <MudItem xs="12" sm="6" md="6">
-            <MudPaper Elevation="2" Class="pa-4">
-                <GenshinWishAnalytic.Components.Dashboard.PullChancePanel />
-            </MudPaper>
+            <GenshinWishAnalytic.Components.Dashboard.PullChancePanel />
         </MudItem>
         <MudItem xs="12">
             <GenshinWishAnalytic.Components.Dashboard.PullOverviewPanel />
         </MudItem>
         <MudItem xs="12">
-            <MudTabs Elevation="2" Rounded="true" ApplyEffectsToContainer="true">
+            <MudTabs Rounded="true" ApplyEffectsToContainer="true">
                 <MudTabPanel Text="Wishes">
                     <GenshinWishAnalytic.Components.Dashboard.WishHistoryPanel />
                 </MudTabPanel>

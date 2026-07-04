@@ -1,20 +1,19 @@
 ﻿@using GenshinWishAnalytic.Components.Models
 @inherits ApiComponentBase
 
-<MudText Typo="Typo.h6">Last Pitys</MudText>
-@if (ApiDataContext.Wishes.Count > 0)
-{
-    <MudTable Elevation="0" Dense="true" Items="@GetPity()">
-        <RowTemplate>
-            <MudTd>@context.Name</MudTd>
-            <MudTd>@context.Pity</MudTd>
-            <MudTd>
-                <StarsDisplay Count="@context.Rank" />
-            </MudTd>
-        </RowTemplate>
-    </MudTable>
-}
-else
-{
-    <MudSkeleton Height="5rem" />
-}
+<MudTable Items="@GetPity()" class="pb-4"
+          Loading="@(ApiDataContext.Wishes.Count is 0)" Dense="true">
+    <LoadingContentBody>
+        <TableLoadingSkeleton Rows="2" Cols="3" />
+    </LoadingContentBody>
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">Current Pitys</MudText>
+    </ToolBarContent>
+    <RowTemplate>
+        <MudTd>@context.Name</MudTd>
+        <MudTd>@context.Pity</MudTd>
+        <MudTd>
+            <StarsDisplay Count="@context.Rank" />
+        </MudTd>
+    </RowTemplate>
+</MudTable>

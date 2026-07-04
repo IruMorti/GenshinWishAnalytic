@@ -1,0 +1,23 @@
+﻿@for (int r = 0; r < Rows; r++)
+{
+    <MudTr>
+        @for (int c = 0; c < Cols; c++)
+        {
+            <MudTd><MudSkeleton /></MudTd>
+        }
+    </MudTr>
+}
+
+<style>   
+    .mud-table-loading-progress {
+        display: none !important;
+    }
+</style>
+
+@code {
+    [Parameter]
+    public int Rows { get; set; }
+
+    [Parameter]
+    public int Cols { get; set; }
+}

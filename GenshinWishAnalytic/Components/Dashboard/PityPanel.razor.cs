@@ -4,6 +4,9 @@
     {
         private PityData[] GetPity()
         {
+            if (ApiDataContext.Wishes.Count is 0)
+                return [];
+
             List<PityData> data = [];
             foreach (int rank in new int[] { 5, 4 })
             {

@@ -1,12 +1,15 @@
 ﻿@using GenshinWishAnalytic.Components.Models
 @inherits ApiComponentBase
 
-<MudTable Virtualize="true" Dense="true"
-          Height="21rem" FixedHeader="true"
-          Class="pb-4"
+<MudTable Items="@GetWishHistory()"
           RowClassFunc="@GetRowClass"
           Filter="FilterFunc" @ref="@_table"
-          Items="@ApiDataContext.Wishes">
+          Class="pb-4" Height="21rem"
+          Loading="@(ApiDataContext.Wishes.Count is 0)"
+          FixedHeader="true" Virtualize="true" Dense="true">
+    <LoadingContentBody>
+        <TableLoadingSkeleton Rows="8" Cols="5" />
+    </LoadingContentBody>
     <ToolBarContent>
         <MudStack Row AlignItems="AlignItems.Center" Style="width: 100%;">
             <MudStack Row AlignItems="AlignItems.Center">
@@ -31,12 +34,14 @@
     </ToolBarContent>
     <HeaderContent>
         <MudTh>Name</MudTh>
+        <MudTh>Pity</MudTh>
         <MudTh>Type</MudTh>
         <MudTh>Date</MudTh>
         <MudTh>Rank</MudTh>
     </HeaderContent>
     <RowTemplate>
         <MudTd>@context.Name</MudTd>
+        <MudTd>@context.Pity</MudTd>
         <MudTd>@context.Item_Type</MudTd>
         <MudTd>@context.DateTime</MudTd>
         <MudTd>

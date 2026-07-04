@@ -13,7 +13,7 @@ namespace GenshinWishAnalytic
         {
             var builder = MauiApp.CreateBuilder();
             builder
-                .UseMauiApp<App>()                
+                .UseMauiApp<App>()
                 .ConfigureFonts(fonts =>
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -22,6 +22,11 @@ namespace GenshinWishAnalytic
             builder.Configuration.AddJsonFile("//", optional: true, reloadOnChange: false);
             builder.Services.AddMauiBlazorWebView();
             builder.Services.AddMudServices();
+
+            #if WINDOWS          
+            Environment.SetEnvironmentVariable("WEBVIEW2_USER_DATA_FOLDER",
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GenshinWishAnalytic"));
+            #endif
 
             builder.Services.AddScoped<WishHistoryManager>();
             builder.Services.AddScoped<BannerHistoryScraper>();
@@ -32,7 +37,7 @@ namespace GenshinWishAnalytic
             builder.Services.AddScoped<NotificationService>();
 #if DEBUG
             builder.Services.AddBlazorWebViewDeveloperTools();
-    		builder.Logging.AddDebug();
+            builder.Logging.AddDebug();
 #endif
 
             return builder.Build();
