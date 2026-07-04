@@ -38,48 +38,6 @@ namespace GenshinWishAnalytic.Components.Dashboard
             return data;
         }
 
-        //private List<ChartSeries> ChartSeriesWishesByDate()
-        //{
-        //    var items = ApiDataContext.Wishes
-        //        .GroupBy(i =>
-        //        {
-        //            var date = i.DateTime;
-        //            return new { Year = date.Year, Month = date.Month };
-        //        })
-        //        .OrderByDescending(g => g.Key.Year)
-        //        .ThenByDescending(g => g.Key.Month)
-        //        .Reverse().ToList();
-
-        //    _xAxisLabels = items.Select(i => $"{i.Key.Year}-{i.Key.Month:D2}").ToArray();
-
-        //    return new List<ChartSeries>() {new()
-        //    {
-        //        Data = items.Select(i => (double)i.Count()).ToArray(),
-        //    }};
-        //}
-
-        //private List<ChartSeries> ChartSeriesWishesByBanner()
-        //{
-        //    var wishesByBanners = ApiDataContext.WishesByBanner;
-        //    List<string> labels = [];
-        //    List<double> wishes = [];
-
-        //    foreach (var wb in wishesByBanners)
-        //    {
-        //        if (wb.Value.Count is 0)
-        //            continue;
-
-        //        labels.Add(string.Join("\r", wb.Key.FiveStars));
-        //        wishes.Add(wb.Value.Count);
-        //    }
-
-        //    _xAxisLabels = labels.ToArray();
-        //    return new List<ChartSeries>() {new()
-        //    {
-        //        Data = wishes.ToArray(),
-        //    }};
-        //}
-
         private IEnumerable<ChartData> ChartSeriesWishesByBanner()
         {
             var wishesByBanner = ApiDataContext.WishesByBanner;
@@ -96,7 +54,7 @@ namespace GenshinWishAnalytic.Components.Dashboard
 
                 data.Add(new ChartData()
                 {
-                    Label = string.Join(" / ", kv.Key.FiveStars),
+                    Label = $"{string.Join(" / ", kv.Key.FiveStars)} ({kv.Key.Version})",
                     Count = kv.Value.Count,
                     Value = kv.Value.Count / max
                 });

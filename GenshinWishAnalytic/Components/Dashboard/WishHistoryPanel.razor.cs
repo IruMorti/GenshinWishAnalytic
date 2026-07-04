@@ -1,5 +1,4 @@
-﻿using GenshinWishAnalytic.Components.Models;
-using MudBlazor;
+﻿using MudBlazor;
 
 namespace GenshinWishAnalytic.Components.Dashboard
 {

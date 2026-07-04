@@ -2,7 +2,6 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using System.Threading.Tasks;
 
 namespace GenshinWishAnalytic.Components.Services
 {
@@ -10,11 +9,13 @@ namespace GenshinWishAnalytic.Components.Services
     {
         private readonly NotificationService _notify;
         private bool _overwriteFile = true;
+        
+        private FileInfo _file = new(Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "GenshinWishAnalytic", "Data", "History.json"));
 
         public WishHistoryStorage(NotificationService notify)
             => _notify = notify;
-
-        FileInfo _file = new(Path.Combine(Environment.CurrentDirectory, "Wishes", "History.json"));
 
         public bool Save(List<WishHistory> wishHistories, List<BannerHistory> bannerHistories)
         {

@@ -9,7 +9,11 @@
 
         protected override Window CreateWindow(IActivationState? activationState)
         {
-            return new Window(new MainPage()) { Title = "GenshinWishAnalytic" };
+            return new Window(new MainPage())
+            {
+                Title = "GenshinWishAnalytic",
+                Width = 1000
+            };
         }
     }
 }

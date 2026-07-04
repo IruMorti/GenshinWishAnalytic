@@ -1,7 +1,6 @@
 ﻿using GenshinWishAnalytic.Components.Models;
 using GenshinWishAnalytic.Components.Services;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using MudBlazor.Services;
 
