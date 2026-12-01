@@ -37,7 +37,7 @@ namespace GenshinWishAnalytic.Components.Services
             if (_bannerHistory.ContainsKey(gachaType) && _wishHistory.ContainsKey(gachaType))
                 _context.WishesByBanner = MapWishesToBanners(_bannerHistory[gachaType].Data, _wishHistory[gachaType].List);
 
-            _context.UpadateContext();
+            _context.UpdateContext();
         }
 
         private string? GetBannerVersion()
@@ -55,6 +55,12 @@ namespace GenshinWishAnalytic.Components.Services
         private async Task LoadAsync()
         {
             var result = await _storage.LoadAsync();
+           
+            //result.WishHistories.ForEach(w => _wishHistory[w.GachaType] = w);
+            //result.BannerHistories.ForEach(b => _bannerHistory[b.GachaType] = b);
+            //_context.Wishes = _wishHistory.First().Value.List;
+            //_context.UpadateContext();
+
             await _connector.ConnectAsync();
 
             if (result.Success is false)

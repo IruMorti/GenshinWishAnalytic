@@ -19,7 +19,9 @@ namespace GenshinWishAnalytic.Components.Services
                 ? new("https://genshin-builds.com/en/banners/characters")
                 : new("https://genshin-builds.com/en/banners/weapons");
 
-            HttpClient client = new();
+            using HttpClient client = new();
+            client.Timeout = TimeSpan.FromSeconds(3);
+
             BannerHistory bannerHistory = new()
             {
                 GachaType = gachaType
@@ -28,7 +30,7 @@ namespace GenshinWishAnalytic.Components.Services
             try
             {
                 var response = await client.GetAsync(uri);
-                string html = response.Content.ReadAsStringAsync().Result;
+                string html = await response.Content.ReadAsStringAsync();
 
                 HtmlDocument document = new();
                 document.LoadHtml(html);
@@ -44,8 +46,7 @@ namespace GenshinWishAnalytic.Components.Services
             }
             catch (Exception ex)
             {
-                _notify.Error(ex.Message);
-                client.Dispose();
+                _notify.Error(ex.Message);              
             }
             return new();
         }
@@ -63,7 +64,7 @@ namespace GenshinWishAnalytic.Components.Services
                 HtmlNodeCollection badges = rowNode.SelectNodes(".//span[@data-slot='badge']");
                 if (badges is not null && badges.Count >= 2)
                 {
-                    banner.Date = DateTime.Parse(badges[0].InnerText.Trim());
+                    banner.Date = DateTime.Parse(badges[0].InnerText.Split(' ')[0].Trim());
                     banner.Version = badges[1].InnerText.Trim();
                 }
 

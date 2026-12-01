@@ -20,7 +20,7 @@ namespace GenshinWishAnalytic.Components.Services
         public async Task ConnectAsync()
         {
             _apiUrl = await _urlBuilder.FetchApiUrlAsync();
-            _client = new();
+            _client = new() { Timeout = TimeSpan.FromSeconds(3) };
         }
 
         public void Disconnect()

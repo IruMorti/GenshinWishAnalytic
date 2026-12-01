@@ -40,6 +40,6 @@ namespace GenshinWishAnalytic.Components.Models
             }
         }
 
-        public void UpadateContext() => StateChanged?.Invoke(this, EventArgs.Empty);
+        public void UpdateContext() => StateChanged?.Invoke(this, EventArgs.Empty);
     }
 }
